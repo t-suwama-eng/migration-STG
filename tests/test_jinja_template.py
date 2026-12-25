@@ -14,7 +14,7 @@ from src.positive_data_cleansing import load_spec, process_file
 ROOT = Path(__file__).resolve().parents[1]
 
 
-# H001テンプレートの描画、CSV保存および検査結果を確認する。
+# H001テンプレートの描画、CSV保存および検査結果を確認する（入社年月日は必須のため指定する）。
 def test_h001_jinja_template_generates_valid_csv(tmp_path):
     environment = Environment(
         loader=FileSystemLoader(ROOT / "templates"),
@@ -26,6 +26,7 @@ def test_h001_jinja_template_generates_valid_csv(tmp_path):
         employee_no="000001",
         name="楽天　太郎",
         kana_name="ﾗｸﾃﾝ ﾀﾛｳ",
+        hire_date="2025/1/1",
     )
     rendered = rendered.replace("\r\n", "\n").replace("\n", "\r\n")
     input_dir = tmp_path / "input"
