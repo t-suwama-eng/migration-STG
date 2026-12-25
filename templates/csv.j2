@@ -1,0 +1,5 @@
+{# Generic POSITIVE CSV fixture. Render with headers: list[str], rows: list[list[str]]. #}
+{{ headers | map('tojson') | join(',') }}
+{% for row in rows -%}
+{{ row | map('tojson') | join(',') }}
+{% endfor -%}

@@ -1,0 +1,15 @@
+# 案件名: 楽天カード様ID権限管理システム更改プロジェクト
+# プロジェクト名: ポジティブ連携クレンジング
+# ファイル名: config/settings.ini.sample
+# 概要: 実行環境ごとのsettings.iniを作成するための設定サンプルファイル。
+[paths]
+input_dir = input
+output_dir = output
+log_dir = logs
+
+[validation]
+spec_file = specs/positive_spec.yaml
+
+[execution]
+# 1ファイルあたりの処理タイムアウト（秒）。初期値は5分。
+file_timeout_seconds = 300

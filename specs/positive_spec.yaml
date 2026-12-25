@@ -1,0 +1,952 @@
+# 案件名: 楽天カード様ID権限管理システム更改プロジェクト
+# プロジェクト名: ポジティブ連携クレンジング
+# ファイル名: specs/positive_spec.yaml
+# 概要: POSITIVE連携CSVごとのファイル名、列定義および入力値検査条件を定義する仕様ファイル。
+# 3-1-1 POSITIVE連携データクレンジング_v0.1_修正版.xlsx を優先して作成
+files:
+  H001:
+    filename: H001_KIHON.csv
+    encoding: utf-8
+    bom_allowed: false
+    newline: CRLF
+    delimiter: ','
+    quotechar: '"'
+    columns:
+    - name: 社員番号
+      checked: true
+      required: true
+      length: 6
+      length_mode: exact
+      pattern: \d{6}
+    - name: ユーザーID
+      checked: true
+      required: true
+      length: 50
+      length_mode: max
+      equals_template: RC{社員番号}
+    - name: 氏名
+      checked: true
+      required: true
+      length: 60
+      length_mode: max
+      pattern: (?!(^　.*|.*　$|.*?　{2,}))(?=.*[　])^[^ -~｡-ﾟ]+$
+      no_four_byte: true
+    - name: カナ氏名
+      checked: true
+      required: true
+      length: 90
+      length_mode: max
+      pattern: ^[ｦ-ﾟ]+\s[ｦ-ﾟ]+$
+    - name: アルファベット氏名
+      checked: true
+      required: false
+      length: 200
+      length_mode: max
+      pattern: ^[-a-zA-Z]+\s[-a-zA-Z]+$
+    - name: ニックネーム
+      checked: false
+      required: false
+    - name: 性別
+      checked: true
+      required: true
+      length: 1
+      length_mode: exact
+      allowed_values:
+      - '1'
+      - '2'
+    - name: 入社年月日
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+    - name: 本採用年月日
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+    - name: みなし卒業年月日
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+    - name: 採用区分
+      checked: true
+      required: false
+      length: 3
+      length_mode: max
+      allowed_values:
+      - '001'
+      - '004'
+    - name: 管轄
+      checked: false
+      required: false
+    - name: 帰省地
+      checked: false
+      required: false
+    - name: 退職フラグ
+      checked: true
+      required: false
+      length: 2
+      length_mode: max
+      allowed_values:
+      - '0'
+      - '-1'
+    - name: 退職年月日
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+      date_on_or_after: 入社年月日
+      conditional_presence:
+        field: 退職フラグ
+        values:
+        - '-1'
+        required_when_matched: true
+        blank_when_unmatched: true
+    - name: 退職区分
+      checked: true
+      required: false
+      length: 2
+      length_mode: max
+      conditional_allowed:
+        field: 退職フラグ
+        values:
+        - '-1'
+        allowed_values:
+        - '01'
+        - '02'
+        - '03'
+        - '04'
+        - '05'
+        - '06'
+        - '07'
+        - '08'
+        - '09'
+      conditional_presence:
+        field: 退職フラグ
+        values:
+        - '-1'
+        blank_when_unmatched: true
+    - name: 退職理由
+      checked: true
+      required: false
+      length: 3
+      length_mode: max
+      conditional_allowed:
+        field: 退職フラグ
+        values:
+        - '-1'
+        allowed_values:
+        - '101'
+        - '102'
+        - '103'
+        - '104'
+        - '105'
+        - '106'
+        - '107'
+        - '108'
+        - '109'
+        - '110'
+        - '111'
+        - '112'
+        - '113'
+        - '114'
+        - '115'
+      conditional_presence:
+        field: 退職フラグ
+        values:
+        - '-1'
+        blank_when_unmatched: true
+    - name: 退職先
+      checked: true
+      required: false
+      conditional_presence:
+        field: 退職フラグ
+        values:
+        - '-1'
+        blank_when_unmatched: true
+    - name: 退職金起算日
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+    - name: 賃金業の従業員名簿出力対象外フラグ
+      checked: true
+      required: false
+      length: 1
+      length_mode: max
+      allowed_values:
+      - '0'
+      - '1'
+    - name: 社会人開始日
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+    - name: 退職予定日/最終出勤日
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+    - name: 定年退職予定日
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+    - name: 定年再雇用通知期限
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+    - name: 再雇用希望推薦状況
+      checked: true
+      required: false
+      length: 3
+      length_mode: max
+      allowed_values:
+      - '001'
+      - '002'
+      - '101'
+      - '102'
+    - name: 再雇用コメント
+      checked: false
+      required: false
+    - name: 楽天グループ入社年月日
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+    - name: 楽天社員番号
+      checked: true
+      required: false
+      length: 9
+      length_mode: max
+    - name: Ｖ－ＣＡＴスコア
+      checked: false
+      required: false
+    - name: Japantimes購読
+      checked: false
+      required: false
+    - name: 備考
+      checked: false
+      required: false
+    duplicate_key:
+    - 社員番号
+  H005:
+    filename: H005_JINJISHOZOKUREKI.csv
+    encoding: utf-8
+    bom_allowed: false
+    newline: CRLF
+    delimiter: ','
+    quotechar: '"'
+    columns:
+    - name: 社員番号
+      checked: true
+      required: true
+      length: 6
+      length_mode: exact
+      pattern: \d{6}
+    - name: 兼務区分
+      checked: true
+      required: true
+      length: 2
+      length_mode: max
+      allowed_values:
+      - '0'
+      - '1'
+      - '2'
+      - '3'
+      - '4'
+      - '5'
+      - '6'
+      - '7'
+      - '8'
+      - '9'
+      - '00'
+      - '01'
+      - '02'
+      - '03'
+      - '04'
+      - '05'
+      - '06'
+      - '07'
+      - '08'
+      - '09'
+      - '10'
+      - '11'
+      - '12'
+      - '13'
+      - '14'
+      - '15'
+    - name: 在籍フラグ
+      checked: true
+      required: true
+      length: 2
+      length_mode: max
+      allowed_values:
+      - '0'
+      - '-1'
+    - name: 発令日
+      checked: true
+      required: true
+      length: 10
+      length_mode: max
+      date: true
+    - name: 終了日
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+    - name: 異動種類
+      checked: true
+      required: true
+      length: 3
+      length_mode: exact
+      allowed_values:
+      - '001'
+      - '002'
+      - '003'
+    - name: 兼務役職
+      checked: true
+      required: false
+      length: 3
+      length_mode: exact
+    - name: 部門ランク
+      checked: true
+      required: true
+      length: 2
+      length_mode: max
+      allowed_values:
+      - '-1'
+      - '0'
+      - '1'
+      - '2'
+      - '3'
+      - '4'
+      - '5'
+    - name: 部門コード
+      checked: true
+      required: true
+    - name: 所属コード
+      checked: true
+      required: true
+      length: 6
+      length_mode: exact
+    - name: 会社名
+      checked: true
+      required: false
+      length: 100
+      length_mode: max
+    - name: 所属名称
+      checked: true
+      required: false
+      length: 1936
+      length_mode: max
+    - name: 備考
+      checked: true
+      required: false
+      length: 100
+      length_mode: max
+    duplicate_key:
+    - 社員番号
+    - 兼務区分
+    - 発令日
+    - 所属コード
+  H007:
+    filename: H007_YAKUSHOKUREKI.csv
+    encoding: utf-8
+    bom_allowed: false
+    newline: CRLF
+    delimiter: ','
+    quotechar: '"'
+    columns:
+    - name: 社員番号
+      checked: true
+      required: true
+      length: 6
+      length_mode: exact
+      pattern: \d{6}
+    - name: 発令日
+      checked: true
+      required: true
+      length: 10
+      length_mode: max
+      date: true
+    - name: 役職
+      checked: true
+      required: true
+      length: 3
+      length_mode: exact
+    - name: 滞留継続
+      checked: true
+      required: true
+      length: 1
+      length_mode: exact
+      allowed_values:
+      - '0'
+      - '1'
+    - name: 備考
+      checked: true
+      required: false
+      length: 100
+      length_mode: max
+    duplicate_key:
+    - 社員番号
+    - 発令日
+  H008:
+    filename: H008_SHANAISHIKAKUREKI.csv
+    encoding: utf-8
+    bom_allowed: false
+    newline: CRLF
+    delimiter: ','
+    quotechar: '"'
+    columns:
+    - name: 社員番号
+      checked: true
+      required: true
+      length: 6
+      length_mode: exact
+      pattern: \d{6}
+    - name: 発令日
+      checked: true
+      required: true
+      length: 10
+      length_mode: max
+      date: true
+    - name: 社内資格
+      checked: true
+      required: true
+      length: 2
+      length_mode: exact
+    - name: 滞留継続
+      checked: true
+      required: true
+      length: 1
+      length_mode: exact
+      allowed_values:
+      - '0'
+      - '1'
+    - name: 備考
+      checked: true
+      required: false
+      length: 100
+      length_mode: max
+    duplicate_key:
+    - 社員番号
+    - 発令日
+  H009:
+    filename: H009_SHOKUSHOSHOKUSHUREKI.csv
+    encoding: utf-8
+    bom_allowed: false
+    newline: CRLF
+    delimiter: ','
+    quotechar: '"'
+    columns:
+    - name: 社員番号
+      checked: true
+      required: true
+      length: 6
+      length_mode: exact
+      pattern: \d{6}
+    - name: 発令日
+      checked: true
+      required: true
+      length: 10
+      length_mode: max
+      date: true
+    - name: 職掌
+      checked: true
+      required: true
+      length: 3
+      length_mode: max
+    - name: 職種
+      checked: true
+      required: true
+      length: 3
+      length_mode: exact
+    - name: 滞留継続
+      checked: true
+      required: true
+      length: 1
+      length_mode: exact
+      allowed_values:
+      - '0'
+      - '1'
+    - name: 備考
+      checked: true
+      required: false
+      length: 100
+      length_mode: max
+    duplicate_key:
+    - 社員番号
+    - 発令日
+  H034:
+    filename: H034_MERUADORESUJYOHO.csv
+    encoding: utf-8
+    bom_allowed: false
+    newline: CRLF
+    delimiter: ','
+    quotechar: '"'
+    columns:
+    - name: 社員番号
+      checked: true
+      required: true
+      length: 6
+      length_mode: exact
+      pattern: \d{6}
+    - name: 会社用メールアドレス
+      checked: true
+      required: false
+      length: 510
+      length_mode: max
+      pattern: ^[^\s@]+@[^\s@]+\.[^\s@]+$
+    - name: 個人用メールアドレス
+      checked: true
+      required: false
+      length: 510
+      length_mode: max
+      pattern: ^[^\s@]+@[^\s@]+\.[^\s@]+$
+    - name: アドレス3
+      checked: true
+      required: false
+      length: 510
+      length_mode: max
+      pattern: ^[^\s@]+@[^\s@]+\.[^\s@]+$
+    - name: アドレス4
+      checked: true
+      required: false
+      length: 510
+      length_mode: max
+      pattern: ^[^\s@]+@[^\s@]+\.[^\s@]+$
+    - name: アドレス5
+      checked: true
+      required: false
+      length: 510
+      length_mode: max
+      pattern: ^[^\s@]+@[^\s@]+\.[^\s@]+$
+    - name: アドレス6
+      checked: true
+      required: false
+      length: 510
+      length_mode: max
+      pattern: ^[^\s@]+@[^\s@]+\.[^\s@]+$
+    - name: アドレス7
+      checked: true
+      required: false
+      length: 510
+      length_mode: max
+      pattern: ^[^\s@]+@[^\s@]+\.[^\s@]+$
+    - name: アドレス8
+      checked: true
+      required: false
+      length: 510
+      length_mode: max
+      pattern: ^[^\s@]+@[^\s@]+\.[^\s@]+$
+    - name: アドレス9
+      checked: true
+      required: false
+      length: 510
+      length_mode: max
+      pattern: ^[^\s@]+@[^\s@]+\.[^\s@]+$
+    duplicate_key:
+    - 社員番号
+  M001:
+    filename: M001_SOSHIKIMASUTA.csv
+    encoding: utf-8
+    bom_allowed: false
+    newline: CRLF
+    delimiter: ','
+    quotechar: '"'
+    allow_leading_header_row: true
+    columns:
+    - name: 所属コード
+      checked: true
+      required: true
+      length: 6
+      length_mode: exact
+    - name: 部門名称
+      checked: true
+      required: true
+      length: 255
+      length_mode: max
+    - name: 略称
+      checked: true
+      required: true
+      length: 255
+      length_mode: max
+    - name: 上位組織コード
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: コード
+      checked: true
+      required: true
+      length: 4
+      length_mode: max
+    - name: ランク
+      checked: true
+      required: true
+      length: 2
+      length_mode: max
+      allowed_values:
+      - '1'
+      - '2'
+      - '3'
+      - '4'
+      - '5'
+    - name: 適用開始日
+      checked: true
+      required: true
+      length: 10
+      length_mode: max
+      date: true
+    - name: 適用終了日
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+    - name: コード1
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称1
+      checked: false
+      required: false
+    - name: 名称（英）1
+      checked: false
+      required: false
+    - name: コード2
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称2
+      checked: false
+      required: false
+    - name: 名称（英）2
+      checked: false
+      required: false
+    - name: コード3
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称3
+      checked: false
+      required: false
+    - name: 名称（英）3
+      checked: false
+      required: false
+    - name: コード4
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称4
+      checked: false
+      required: false
+    - name: 名称（英）4
+      checked: false
+      required: false
+    - name: コード5
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称5
+      checked: false
+      required: false
+    - name: 名称（英）5
+      checked: false
+      required: false
+    - name: コード6
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称6
+      checked: false
+      required: false
+    - name: 名称（英）6
+      checked: false
+      required: false
+    - name: コード7
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称7
+      checked: false
+      required: false
+    - name: 名称（英）7
+      checked: false
+      required: false
+    - name: コード8
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称8
+      checked: false
+      required: false
+    - name: 名称（英）8
+      checked: false
+      required: false
+    - name: コード9
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称9
+      checked: false
+      required: false
+    - name: 名称（英）9
+      checked: false
+      required: false
+    - name: コード10
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称10
+      checked: false
+      required: false
+    - name: 名称（英）10
+      checked: false
+      required: false
+    - name: コード11
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称11
+      checked: false
+      required: false
+    - name: 名称（英）11
+      checked: false
+      required: false
+    - name: コード12
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称12
+      checked: false
+      required: false
+    - name: 名称（英）12
+      checked: false
+      required: false
+    - name: コード13
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称13
+      checked: false
+      required: false
+    - name: 名称（英）13
+      checked: false
+      required: false
+    - name: コード14
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称14
+      checked: false
+      required: false
+    - name: 名称（英）14
+      checked: false
+      required: false
+    - name: コード15
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称15
+      checked: false
+      required: false
+    - name: 名称（英）15
+      checked: false
+      required: false
+    - name: コード16
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称16
+      checked: false
+      required: false
+    - name: 名称（英）16
+      checked: false
+      required: false
+    - name: コード17
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称17
+      checked: false
+      required: false
+    - name: 名称（英）17
+      checked: false
+      required: false
+    - name: コード18
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称18
+      checked: false
+      required: false
+    - name: 名称（英）18
+      checked: false
+      required: false
+    - name: コード19
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称19
+      checked: false
+      required: false
+    - name: 名称（英）19
+      checked: false
+      required: false
+    - name: コード20
+      checked: true
+      required: false
+      length: 6
+      length_mode: exact
+    - name: 名称20
+      checked: false
+      required: false
+    - name: 名称（英）20
+      checked: false
+      required: false
+    duplicate_key:
+    - 所属コード
+    - 適用開始日
+  M011:
+    filename: M011_YAKUSHOKU.csv
+    encoding: utf-8
+    bom_allowed: false
+    newline: CRLF
+    delimiter: ','
+    quotechar: '"'
+    columns:
+    - name: コード
+      checked: true
+      required: true
+      length: 3
+      length_mode: max
+    - name: 開始日
+      checked: true
+      required: true
+      length: 10
+      length_mode: max
+      date: true
+    - name: 終了日
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+    - name: 名称
+      checked: true
+      required: false
+      length: 255
+      length_mode: max
+      conditional_presence:
+        field: コード
+        values:
+        - X00
+        required_when_unmatched: true
+    duplicate_key:
+    - コード
+    - 開始日
+  M012:
+    filename: M012_SHANAISHIKAKU.csv
+    encoding: utf-8
+    bom_allowed: false
+    newline: CRLF
+    delimiter: ','
+    quotechar: '"'
+    columns:
+    - name: コード
+      checked: true
+      required: true
+      length: 3
+      length_mode: max
+    - name: 開始日
+      checked: true
+      required: true
+      length: 10
+      length_mode: max
+      date: true
+    - name: 終了日
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+    - name: 名称
+      checked: true
+      required: false
+      length: 255
+      length_mode: max
+      conditional_presence:
+        field: コード
+        values:
+        - X00
+        required_when_unmatched: true
+    duplicate_key:
+    - コード
+    - 開始日
+  M014:
+    filename: M014_SHOKUSHU.csv
+    encoding: utf-8
+    bom_allowed: false
+    newline: CRLF
+    delimiter: ','
+    quotechar: '"'
+    columns:
+    - name: コード
+      checked: true
+      required: true
+      length: 3
+      length_mode: max
+    - name: 開始日
+      checked: true
+      required: true
+      length: 10
+      length_mode: max
+      date: true
+    - name: 終了日
+      checked: true
+      required: false
+      length: 10
+      length_mode: max
+      date: true
+    - name: 名称
+      checked: true
+      required: true
+      length: 255
+      length_mode: max
+    duplicate_key:
+    - コード
+    - 開始日
