@@ -352,6 +352,7 @@ def _validate_value(column: ColumnSpec, value: str, row: dict[str, str], line_nu
     if column.date and not _valid_date(value):
         return [_record(line_number, "E203", column.name, value, "yyyy/M/d形式の実在日付であること")]
     # 日付の前後関係は比較対象日を含む（同日は正常、対象日より前のみエラー）。
+    # H001の入社年月日は必須項目のため、退職年月日は入力有無の前提なく常に入社年月日と比較する。
     if column.date_on_or_after is not None:
         other_value = row.get(column.date_on_or_after, "")
         if not _valid_date(other_value):

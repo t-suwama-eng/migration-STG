@@ -190,12 +190,11 @@ def test_four_byte_character_is_rejected_from_name():
     assert any(error.code == "E203" and error.item_name == "氏名" for error in errors)
 
 
-def test_h001_retirement_fields_except_benefit_start_are_blank_when_not_retired():
+def test_h001_retirement_fields_except_type_and_benefit_start_are_blank_when_not_retired():
     spec = SPEC.files["H001"]
     header = [column.name for column in spec.columns]
     for item, value in {
         "退職年月日": "2026/1/1",
-        "退職区分": "01",
         "退職理由": "101",
         "退職先": "転職先",
     }.items():
@@ -274,6 +273,65 @@ def test_h001_optional_retirement_fields_are_checked_only_when_present():
     row[header.index("退職金起算日")] = "2026/2/30"
     errors, _, _ = validate_rows([header, row], spec)
     assert {error.item_name for error in errors if error.code == "E203"} == {"退職区分", "退職理由", "退職金起算日"}
+
+
+# 入社年月日は必須（空欄E201）、入力時は実在日付を検査する。
+@pytest.mark.parametrize(("value", "expected"), [("", "E201"), ("2025/2/30", "E203"), ("2025/1/1", None)])
+def test_h001_hire_date_is_required_and_must_be_real_date(value, expected):
+    spec = SPEC.files["H001"]
+    header = [column.name for column in spec.columns]
+    row = valid_row("H001")
+    row[header.index("入社年月日")] = value
+    errors, _, _ = validate_rows([header, row], spec)
+    actual = [error.code for error in errors if error.item_name == "入社年月日"]
+    assert actual == ([] if expected is None else [expected])
+
+
+# 退職フラグ×退職年月日：0は未設定、-1は必須かつ入社年月日以降（同日可）。
+@pytest.mark.parametrize(
+    ("flag", "retirement_date", "expected"),
+    [
+        ("0", "", None),
+        ("0", "2026/1/1", "E203"),
+        ("-1", "", "E201"),
+        ("-1", "2025/1/1", None),
+        ("-1", "2024/12/31", "E203"),
+    ],
+)
+def test_h001_retirement_flag_and_retirement_date_matrix(flag, retirement_date, expected):
+    spec = SPEC.files["H001"]
+    header = [column.name for column in spec.columns]
+    row = valid_row("H001")
+    row[header.index("退職フラグ")] = flag
+    row[header.index("退職年月日")] = retirement_date
+    errors, _, _ = validate_rows([header, row], spec)
+    actual = [error.code for error in errors if error.item_name == "退職年月日"]
+    assert actual == ([] if expected is None else [expected])
+
+
+# 退職区分は退職フラグにかかわらず任意、入力時のみ許容値01～09を検査する。
+@pytest.mark.parametrize(
+    ("flag", "retirement_date", "retirement_type", "expected"),
+    [
+        ("0", "", "", None),
+        ("0", "", "01", None),
+        ("0", "", "99", "E203"),
+        ("-1", "2025/1/2", "", None),
+        ("-1", "2025/1/2", "09", None),
+        ("-1", "2025/1/2", "10", "E203"),
+        ("-1", "2025/1/2", "123", "E202"),
+    ],
+)
+def test_h001_retirement_type_is_optional_regardless_of_flag(flag, retirement_date, retirement_type, expected):
+    spec = SPEC.files["H001"]
+    header = [column.name for column in spec.columns]
+    row = valid_row("H001")
+    row[header.index("退職フラグ")] = flag
+    row[header.index("退職年月日")] = retirement_date
+    row[header.index("退職区分")] = retirement_type
+    errors, _, _ = validate_rows([header, row], spec)
+    actual = [error.code for error in errors if error.item_name == "退職区分"]
+    assert actual == ([] if expected is None else [expected])
 
 
 @pytest.mark.parametrize("value", [str(number) for number in range(10)] + [f"{number:02d}" for number in range(16)])
